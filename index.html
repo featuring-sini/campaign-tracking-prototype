@@ -1,0 +1,3155 @@
+<!DOCTYPE html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>캠페인 관리 - 성과 추이 프로토타입</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <script crossorigin src="https://unpkg.com/react@18/umd/react.development.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <style>
+      :root {
+        --bg: #f7f7fa;
+        --panel: #ffffff;
+        --panel-muted: #fcfcfe;
+        --line: #e9ebf2;
+        --line-strong: #d8dce7;
+        --text: #30343d;
+        --muted: #8f96a3;
+        --muted-strong: #666d7a;
+        --brand: #635bff;
+        --brand-soft: #eef0ff;
+        --teal: #88d1cb;
+        --green: #18a957;
+        --green-soft: #e9f9ef;
+        --orange: #f18f4d;
+        --orange-soft: #fff2e6;
+        --red: #e25252;
+        --red-soft: #ffefef;
+        --shadow: 0 10px 24px rgba(25, 34, 61, 0.06);
+        --radius-lg: 20px;
+        --radius-md: 14px;
+        --radius-sm: 10px;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      html,
+      body {
+        margin: 0;
+        min-height: 100%;
+        font-family: "Noto Sans KR", sans-serif;
+        background: var(--bg);
+        color: var(--text);
+      }
+
+      button,
+      input,
+      select,
+      textarea {
+        font: inherit;
+      }
+
+      button {
+        cursor: pointer;
+        border: 0;
+        background: none;
+      }
+
+      .app-shell {
+        display: grid;
+        grid-template-columns: 240px minmax(960px, 1fr);
+        min-height: 100vh;
+      }
+
+      .sidebar {
+        background: #fff;
+        border-right: 1px solid var(--line);
+        padding: 18px 14px;
+        display: flex;
+        flex-direction: column;
+        gap: 18px;
+      }
+
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        padding: 10px 4px 18px;
+      }
+
+      .brand-mark {
+        width: 48px;
+        height: 48px;
+        border-radius: 10px;
+        background: var(--teal);
+        color: #fff;
+        display: grid;
+        place-items: center;
+        font-weight: 700;
+        font-size: 28px;
+      }
+
+      .brand-name {
+        font-size: 20px;
+        font-weight: 700;
+      }
+
+      .search {
+        border: 1px solid var(--line-strong);
+        border-radius: 10px;
+        height: 50px;
+        padding: 0 16px;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        color: var(--muted);
+      }
+
+      .search-icon {
+        width: 24px;
+        height: 24px;
+        border: 2px solid #333;
+        border-radius: 50%;
+        position: relative;
+      }
+
+      .search-icon::after {
+        content: "";
+        width: 10px;
+        height: 2px;
+        background: #333;
+        position: absolute;
+        right: -8px;
+        bottom: -1px;
+        transform: rotate(45deg);
+        border-radius: 999px;
+      }
+
+      .nav-section-label {
+        font-size: 12px;
+        color: var(--muted);
+        margin: 8px 12px 0;
+      }
+
+      .nav-item {
+        height: 48px;
+        border-radius: 12px;
+        padding: 0 14px;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        color: var(--text);
+        font-weight: 600;
+      }
+
+      .nav-item.active {
+        background: #eff0ff;
+        color: #4b42f0;
+      }
+
+      .nav-icon {
+        width: 18px;
+        height: 18px;
+        border-radius: 5px;
+        border: 2px solid currentColor;
+        opacity: 0.82;
+      }
+
+      .nav-badge {
+        margin-left: auto;
+        padding: 4px 10px;
+        background: #5d57f5;
+        color: #fff;
+        border-radius: 999px;
+        font-size: 11px;
+        font-weight: 700;
+      }
+
+      .nav-new {
+        margin-left: auto;
+        font-size: 11px;
+        font-weight: 700;
+        color: #888cf4;
+      }
+
+      .sidebar-footer {
+        margin-top: auto;
+        display: flex;
+        flex-direction: column;
+        gap: 14px;
+        padding: 8px 12px 0;
+        color: var(--muted-strong);
+        font-weight: 600;
+      }
+
+      .user-chip {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        font-weight: 700;
+      }
+
+      .user-avatar {
+        width: 28px;
+        height: 28px;
+        border-radius: 50%;
+        background: linear-gradient(135deg, #5e55f7, #7a72ff);
+        color: #fff;
+        display: grid;
+        place-items: center;
+        font-size: 14px;
+      }
+
+      .content-shell {
+        display: flex;
+        flex-direction: column;
+        min-width: 0;
+      }
+
+      .top-header {
+        height: 84px;
+        background: #fff;
+        border-bottom: 1px solid var(--line);
+        display: flex;
+        align-items: center;
+        padding: 0 28px;
+        font-size: 20px;
+        font-weight: 700;
+      }
+
+      .campaign-toolbar {
+        height: 92px;
+        background: #fff;
+        border-bottom: 1px solid var(--line);
+        padding: 0 28px;
+        display: flex;
+        align-items: center;
+        gap: 16px;
+      }
+
+      .icon-button,
+      .ghost-button,
+      .primary-button,
+      .danger-button {
+        height: 40px;
+        border-radius: 10px;
+        padding: 0 14px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        font-weight: 600;
+        transition: 0.18s ease;
+      }
+
+      .icon-button,
+      .ghost-button {
+        border: 1px solid var(--line-strong);
+        background: #fff;
+        color: var(--text);
+      }
+
+      .icon-button:hover,
+      .ghost-button:hover {
+        background: #fafbff;
+      }
+
+      .primary-button {
+        background: var(--brand);
+        color: #fff;
+        box-shadow: 0 8px 18px rgba(99, 91, 255, 0.22);
+      }
+
+      .primary-button:hover {
+        transform: translateY(-1px);
+        box-shadow: 0 12px 22px rgba(99, 91, 255, 0.28);
+      }
+
+      .danger-button {
+        background: var(--red-soft);
+        color: var(--red);
+      }
+
+      .back-button {
+        width: 38px;
+        height: 38px;
+        border-radius: 10px;
+        display: grid;
+        place-items: center;
+        color: var(--muted-strong);
+      }
+
+      .campaign-select {
+        min-width: 430px;
+        height: 52px;
+        border: 1px solid var(--line-strong);
+        border-radius: 12px;
+        padding: 0 20px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        font-size: 18px;
+        font-weight: 700;
+      }
+
+      .status-pill {
+        height: 40px;
+        padding: 0 16px;
+        border-radius: 999px;
+        border: 1px solid #cfcdfd;
+        color: #4339df;
+        background: #fafaff;
+        font-weight: 700;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+      }
+
+      .status-dot {
+        width: 10px;
+        height: 10px;
+        border-radius: 50%;
+        background: #655cff;
+      }
+
+      .tabs {
+        background: #fff;
+        border-bottom: 1px solid var(--line);
+        padding: 0 28px;
+        display: flex;
+        gap: 28px;
+      }
+
+      .tab-button {
+        position: relative;
+        height: 58px;
+        color: var(--muted-strong);
+        font-size: 16px;
+        font-weight: 700;
+      }
+
+      .tab-button.active {
+        color: var(--text);
+      }
+
+      .tab-button.active::after {
+        content: "";
+        position: absolute;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        height: 3px;
+        border-radius: 999px 999px 0 0;
+        background: #655cff;
+      }
+
+      .page-body {
+        padding: 22px 28px 36px;
+      }
+
+      .page-body.detail-page-body {
+        padding-top: 0;
+      }
+
+      .stack {
+        display: flex;
+        flex-direction: column;
+        gap: 18px;
+      }
+
+      .metric-grid {
+        display: grid;
+        grid-template-columns: repeat(5, minmax(0, 1fr));
+        gap: 14px;
+      }
+
+      .panel {
+        background: var(--panel);
+        border: 1px solid var(--line);
+        border-radius: var(--radius-lg);
+        box-shadow: var(--shadow);
+      }
+
+      .metric-card {
+        padding: 20px 22px;
+        min-height: 116px;
+      }
+
+      .metric-label {
+        font-size: 13px;
+        color: var(--muted);
+        margin-bottom: 10px;
+      }
+
+      .metric-value {
+        font-size: 18px;
+        font-weight: 700;
+        letter-spacing: -0.04em;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        min-height: 28px;
+      }
+
+      .metric-subtext {
+        margin-top: 10px;
+        font-size: 13px;
+        color: var(--muted);
+      }
+
+      .metric-icon {
+        width: 28px;
+        height: 28px;
+        border-radius: 9px;
+        background: #eef1ff;
+        color: #4a42c1;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 11px;
+        font-weight: 800;
+        flex: 0 0 auto;
+      }
+
+      .detail-grid {
+        display: grid;
+        grid-template-columns: minmax(0, 1.25fr) minmax(340px, 0.75fr);
+        gap: 18px;
+      }
+
+      .detail-card {
+        padding: 30px 34px;
+      }
+
+      .detail-header {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 18px;
+        margin-bottom: 28px;
+      }
+
+      .caption {
+        color: var(--muted);
+        font-size: 14px;
+      }
+
+      .page-title {
+        font-size: 22px;
+        font-weight: 700;
+        margin: 6px 0 0;
+      }
+
+      .detail-table {
+        width: 100%;
+        border-collapse: collapse;
+      }
+
+      .detail-table tr + tr {
+        border-top: 1px solid #f0f1f6;
+      }
+
+      .detail-table th,
+      .detail-table td {
+        text-align: left;
+        padding: 15px 0;
+        vertical-align: top;
+      }
+
+      .detail-table th {
+        width: 130px;
+        color: var(--muted);
+        font-weight: 600;
+      }
+
+      .tag-row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+      }
+
+      .tag {
+        min-height: 28px;
+        border-radius: 9px;
+        padding: 4px 10px;
+        display: inline-flex;
+        align-items: center;
+        font-size: 13px;
+        font-weight: 700;
+      }
+
+      .tag.soft-purple {
+        color: #4a42c1;
+        background: #eceeff;
+      }
+
+      .tag.soft-orange {
+        color: #9c6028;
+        background: #fdf0e5;
+      }
+
+      .tag.soft-green {
+        color: #1b8b53;
+        background: #e7f8ee;
+      }
+
+      .tag.soft-red {
+        color: #b84949;
+        background: #ffecec;
+      }
+
+      .small-avatar {
+        width: 34px;
+        height: 34px;
+        border-radius: 50%;
+        display: inline-grid;
+        place-items: center;
+        font-weight: 700;
+        background: #dff1be;
+        color: #689341;
+      }
+
+      .side-panel {
+        padding: 26px 28px;
+      }
+
+      .memo-box,
+      .upload-box {
+        border: 1px solid var(--line-strong);
+        border-radius: 12px;
+        min-height: 190px;
+        padding: 18px;
+        margin-top: 14px;
+        color: var(--muted-strong);
+        line-height: 1.7;
+        background: linear-gradient(180deg, #fff, #fcfcff);
+      }
+
+      .summary-header,
+      .section-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+      }
+
+      .section-title {
+        font-size: 20px;
+        font-weight: 700;
+      }
+
+      .section-copy {
+        font-size: 14px;
+        color: var(--muted);
+        margin-top: 6px;
+      }
+
+      .hero-card {
+        padding: 24px;
+      }
+
+      .hero-top {
+        display: grid;
+        grid-template-columns: minmax(320px, 0.95fr) minmax(0, 1.05fr);
+        gap: 22px;
+        align-items: stretch;
+      }
+
+      .hero-meta {
+        display: flex;
+        flex-direction: column;
+        gap: 18px;
+      }
+
+      .tracking-headline {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        flex-wrap: wrap;
+      }
+
+      .tracking-title {
+        font-size: 26px;
+        font-weight: 700;
+        letter-spacing: -0.03em;
+      }
+
+      .status-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        height: 32px;
+        padding: 0 12px;
+        border-radius: 999px;
+        font-size: 13px;
+        font-weight: 700;
+      }
+
+      .status-badge.active {
+        background: var(--green-soft);
+        color: var(--green);
+      }
+
+      .status-badge.paused {
+        background: var(--orange-soft);
+        color: #be6d2d;
+      }
+
+      .status-badge.ended {
+        background: #f1f3f8;
+        color: #707786;
+      }
+
+      .status-badge.error {
+        background: #ffecec;
+        color: #c25050;
+      }
+
+      .meta-list {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 12px;
+      }
+
+      .meta-item {
+        border: 1px solid #eef0f6;
+        background: #fbfcff;
+        border-radius: 14px;
+        padding: 14px 16px;
+      }
+
+      .meta-item-label {
+        color: var(--muted);
+        font-size: 12px;
+        margin-bottom: 7px;
+      }
+
+      .meta-item-value {
+        font-size: 16px;
+        font-weight: 700;
+      }
+
+      .progress-card {
+        border: 1px solid #eef0f7;
+        border-radius: 16px;
+        padding: 18px;
+        background: linear-gradient(180deg, #ffffff, #fcfcff);
+      }
+
+      .progress-head {
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: 12px;
+        margin-bottom: 10px;
+      }
+
+      .progress-bar {
+        height: 12px;
+        border-radius: 999px;
+        background: #eef0f6;
+        overflow: hidden;
+      }
+
+      .progress-fill {
+        height: 100%;
+        border-radius: inherit;
+        background: linear-gradient(90deg, #736cff, #4aa8ff);
+      }
+
+      .chart-shell {
+        border: 1px solid #eef0f6;
+        border-radius: 18px;
+        padding: 18px 18px 10px;
+        background: linear-gradient(180deg, #ffffff, #fbfcff);
+        min-height: 330px;
+      }
+
+      .overview-card {
+        padding: 24px;
+      }
+
+      .overview-grid {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+        gap: 18px;
+        align-items: start;
+      }
+
+      .full-chart-panel {
+        padding: 24px;
+      }
+
+      .panel-header {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 16px;
+        margin-bottom: 18px;
+        flex-wrap: wrap;
+      }
+
+      .panel-header-copy {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+      }
+
+      .hero-card.selected {
+        animation: cardFade 0.22s ease;
+      }
+
+      @keyframes cardFade {
+        from {
+          opacity: 0.72;
+          transform: translateY(4px);
+        }
+
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      .chart-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        margin-bottom: 10px;
+      }
+
+      .chart-legend {
+        display: flex;
+        gap: 14px;
+        flex-wrap: wrap;
+        color: var(--muted-strong);
+        font-size: 13px;
+      }
+
+      .legend-item {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+      }
+
+      .analytics-controls {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        flex-wrap: wrap;
+      }
+
+      .analytics-select-wrap {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        flex-wrap: wrap;
+      }
+
+      .analytics-select-label {
+        font-size: 13px;
+        font-weight: 700;
+        color: var(--muted-strong);
+      }
+
+      .analytics-select {
+        height: 40px;
+        min-width: 180px;
+        border-radius: 10px;
+        border: 1px solid var(--line-strong);
+        background: #fff;
+        color: var(--text);
+        padding: 0 14px;
+      }
+
+      .analytics-helper {
+        margin-top: 10px;
+        padding: 10px 12px;
+        border-radius: 12px;
+        background: #f8f9fd;
+        color: var(--muted-strong);
+        font-size: 12px;
+        font-weight: 600;
+      }
+
+      .multiline-chart {
+        width: 100%;
+        max-width: 100%;
+      }
+
+      .chart-svg {
+        width: 100%;
+        height: auto;
+        display: block;
+      }
+
+      .axis-label {
+        fill: #8f96a3;
+        font-size: 9px;
+        font-family: "Noto Sans KR", sans-serif;
+      }
+
+      .grid-line {
+        stroke: #eceff6;
+        stroke-width: 1;
+      }
+
+      .legend-wrap {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px 14px;
+        margin-top: 14px;
+      }
+
+      .legend-tag {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        min-height: 28px;
+        padding: 0 10px;
+        border-radius: 999px;
+        background: #f6f7fb;
+        color: #4f5563;
+        font-size: 12px;
+        font-weight: 700;
+      }
+
+      .legend-swatch {
+        width: 10px;
+        height: 10px;
+        border-radius: 50%;
+      }
+
+      .meta-note {
+        color: var(--muted);
+        font-size: 13px;
+        line-height: 1.7;
+      }
+
+      .legend-dot {
+        width: 10px;
+        height: 10px;
+        border-radius: 50%;
+      }
+
+      .hero-footer {
+        margin-top: 18px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 14px;
+        flex-wrap: wrap;
+      }
+
+      .hero-summary {
+        display: flex;
+        gap: 24px;
+        flex-wrap: wrap;
+      }
+
+      .hero-summary-item {
+        display: flex;
+        flex-direction: column;
+        gap: 3px;
+      }
+
+      .hero-summary-label {
+        font-size: 12px;
+        color: var(--muted);
+      }
+
+      .hero-summary-value {
+        font-size: 18px;
+        font-weight: 700;
+      }
+
+      .detail-cta {
+        height: 44px;
+        padding: 0 18px;
+        border-radius: 12px;
+        background: linear-gradient(90deg, #655cff, #4e87ff);
+        color: #fff;
+        font-weight: 700;
+        box-shadow: 0 10px 22px rgba(99, 91, 255, 0.24);
+      }
+
+      .actions {
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+      }
+
+      .compact-list {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+      }
+
+      .compact-row {
+        display: grid;
+        grid-template-columns: minmax(0, 1.4fr) 140px 140px 180px;
+        gap: 14px;
+        padding: 16px 18px;
+        border-radius: 16px;
+        border: 1px solid var(--line);
+        background: #fff;
+        align-items: center;
+        transition: 0.18s ease;
+        cursor: pointer;
+      }
+
+      .compact-row:hover {
+        border-color: #d7dbeb;
+        background: #fcfcff;
+      }
+
+      .compact-row.selected {
+        border-color: #cfcaff;
+        background: #f7f6ff;
+        box-shadow: 0 0 0 3px rgba(99, 91, 255, 0.07);
+      }
+
+      .compact-name {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+      }
+
+      .compact-label {
+        font-size: 12px;
+        color: var(--muted);
+      }
+
+      .compact-value {
+        font-size: 15px;
+        font-weight: 700;
+      }
+
+      .navigator-header {
+        padding: 0 2px 14px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+      }
+
+      .compact-kpi {
+        font-size: 14px;
+        font-weight: 700;
+      }
+
+      .table-panel {
+        overflow: hidden;
+      }
+
+      .toolbar-row {
+        padding: 18px 22px;
+        border-bottom: 1px solid var(--line);
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        flex-wrap: wrap;
+      }
+
+      .filter-group {
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+      }
+
+      .select-chip,
+      .text-input,
+      .date-input,
+      .textarea {
+        height: 40px;
+        border-radius: 10px;
+        border: 1px solid var(--line-strong);
+        padding: 0 14px;
+        background: #fff;
+        color: var(--text);
+      }
+
+      .text-input,
+      .date-input,
+      .textarea {
+        width: 100%;
+      }
+
+      .textarea {
+        min-height: 108px;
+        padding: 14px;
+        resize: vertical;
+      }
+
+      .admin-table {
+        width: 100%;
+        border-collapse: collapse;
+      }
+
+      .admin-table th,
+      .admin-table td {
+        padding: 16px 20px;
+        text-align: left;
+        border-bottom: 1px solid #eff1f7;
+        font-size: 14px;
+      }
+
+      .admin-table th {
+        font-size: 13px;
+        color: var(--muted);
+        font-weight: 700;
+        background: #fcfcff;
+      }
+
+      .content-title {
+        font-weight: 700;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+      }
+
+      .thumb {
+        width: 44px;
+        height: 44px;
+        border-radius: 10px;
+        background: linear-gradient(135deg, #ebeef7, #cfd7e7);
+      }
+
+      .inline-note {
+        font-size: 13px;
+        color: var(--muted);
+      }
+
+      .empty-state {
+        padding: 60px 28px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        text-align: center;
+        gap: 14px;
+      }
+
+      .empty-visual {
+        width: 84px;
+        height: 84px;
+        border-radius: 24px;
+        background: linear-gradient(135deg, #eff1ff, #f8f8ff);
+        border: 1px solid #e3e5ff;
+        display: grid;
+        place-items: center;
+        color: #5e55f7;
+        font-size: 36px;
+        font-weight: 700;
+      }
+
+      .empty-title {
+        font-size: 24px;
+        font-weight: 700;
+      }
+
+      .empty-copy {
+        max-width: 440px;
+        color: var(--muted-strong);
+        line-height: 1.7;
+      }
+
+      .modal-backdrop {
+        position: fixed;
+        inset: 0;
+        background: rgba(34, 38, 55, 0.42);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 28px;
+        z-index: 50;
+        backdrop-filter: blur(4px);
+      }
+
+      .modal {
+        width: min(860px, 100%);
+        background: #fff;
+        border-radius: 22px;
+        box-shadow: 0 30px 70px rgba(28, 34, 54, 0.2);
+        overflow: hidden;
+      }
+
+      .modal-header {
+        padding: 24px 28px 18px;
+        border-bottom: 1px solid var(--line);
+      }
+
+      .modal-title {
+        font-size: 24px;
+        font-weight: 700;
+      }
+
+      .modal-copy {
+        margin-top: 6px;
+        color: var(--muted);
+        line-height: 1.6;
+      }
+
+      .step-indicator {
+        margin-top: 18px;
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 10px;
+      }
+
+      .step-chip {
+        height: 42px;
+        border-radius: 12px;
+        border: 1px solid var(--line);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        color: var(--muted);
+        font-size: 13px;
+        font-weight: 700;
+      }
+
+      .step-chip.active {
+        color: #4b42f0;
+        border-color: #d9d7ff;
+        background: #f5f4ff;
+      }
+
+      .step-number {
+        width: 20px;
+        height: 20px;
+        border-radius: 50%;
+        display: inline-grid;
+        place-items: center;
+        background: currentColor;
+        color: #fff;
+        font-size: 11px;
+      }
+
+      .modal-body {
+        padding: 24px 28px;
+        display: flex;
+        flex-direction: column;
+        gap: 18px;
+      }
+
+      .choice-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 14px;
+      }
+
+      .choice-card,
+      .content-pick {
+        border: 1px solid var(--line);
+        border-radius: 18px;
+        padding: 18px;
+        transition: 0.18s ease;
+        background: #fff;
+      }
+
+      .choice-card.selected,
+      .content-pick.selected {
+        border-color: #cfcaff;
+        background: #f7f6ff;
+        box-shadow: 0 0 0 3px rgba(99, 91, 255, 0.08);
+      }
+
+      .choice-title {
+        font-size: 18px;
+        font-weight: 700;
+        margin-bottom: 8px;
+      }
+
+      .choice-copy {
+        color: var(--muted-strong);
+        line-height: 1.6;
+        font-size: 14px;
+      }
+
+      .choice-icon {
+        width: 42px;
+        height: 42px;
+        border-radius: 12px;
+        background: #eef0ff;
+        color: #554df1;
+        display: grid;
+        place-items: center;
+        font-weight: 700;
+        margin-bottom: 14px;
+      }
+
+      .content-list {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+      }
+
+      .picker-toolbar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        flex-wrap: wrap;
+      }
+
+      .selected-count {
+        height: 34px;
+        padding: 0 12px;
+        border-radius: 999px;
+        background: #f4f5fb;
+        color: #4f5563;
+        font-size: 13px;
+        font-weight: 700;
+        display: inline-flex;
+        align-items: center;
+      }
+
+      .content-pick {
+        display: grid;
+        grid-template-columns: 24px 76px minmax(0, 1fr) 180px;
+        align-items: center;
+        gap: 14px;
+        text-align: left;
+      }
+
+      .content-thumb {
+        width: 76px;
+        height: 76px;
+        border-radius: 16px;
+        background: linear-gradient(135deg, #dddff7, #c1c8d9);
+      }
+
+      .picker-main {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+      }
+
+      .type-chip {
+        width: fit-content;
+        min-height: 28px;
+        padding: 4px 10px;
+        border-radius: 999px;
+        background: #eef1ff;
+        color: #4a42c1;
+        font-size: 12px;
+        font-weight: 700;
+        display: inline-flex;
+        align-items: center;
+      }
+
+      .account-meta {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        border-left: 1px solid #eef0f6;
+        padding-left: 14px;
+      }
+
+      .profile-avatar {
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+        overflow: hidden;
+        background: linear-gradient(135deg, #d9deea, #bcc7d8);
+        display: grid;
+        place-items: center;
+        color: #556070;
+        font-size: 14px;
+        font-weight: 700;
+        flex: 0 0 auto;
+      }
+
+      .account-name {
+        font-size: 14px;
+        font-weight: 700;
+      }
+
+      .account-sub {
+        font-size: 12px;
+        color: var(--muted);
+        margin-top: 2px;
+      }
+
+      .check {
+        width: 20px;
+        height: 20px;
+        border-radius: 6px;
+        border: 1.5px solid #bcc1d1;
+        display: grid;
+        place-items: center;
+        color: #fff;
+        font-size: 13px;
+        background: #fff;
+      }
+
+      .check.selected {
+        border-color: #5f56f6;
+        background: #5f56f6;
+      }
+
+      .form-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 16px;
+      }
+
+      .field {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+      }
+
+      .field.full {
+        grid-column: 1 / -1;
+      }
+
+      .field-label {
+        font-size: 13px;
+        font-weight: 700;
+        color: var(--muted-strong);
+      }
+
+      .helper-text,
+      .error-text {
+        font-size: 12px;
+      }
+
+      .helper-text {
+        color: var(--muted);
+      }
+
+      .error-text {
+        color: var(--red);
+      }
+
+      .toggle-row {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 14px 16px;
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        background: #fbfcff;
+      }
+
+      .toggle {
+        width: 46px;
+        height: 28px;
+        border-radius: 999px;
+        background: #daddf0;
+        position: relative;
+        transition: 0.18s ease;
+      }
+
+      .toggle.active {
+        background: #635bff;
+      }
+
+      .toggle::after {
+        content: "";
+        width: 22px;
+        height: 22px;
+        border-radius: 50%;
+        background: #fff;
+        position: absolute;
+        top: 3px;
+        left: 3px;
+        transition: 0.18s ease;
+      }
+
+      .toggle.active::after {
+        left: 21px;
+      }
+
+      .success-box {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        text-align: center;
+        gap: 14px;
+        padding: 24px 10px 6px;
+      }
+
+      .success-mark {
+        width: 72px;
+        height: 72px;
+        border-radius: 22px;
+        background: linear-gradient(135deg, #eef8f1, #f7fffb);
+        color: var(--green);
+        font-size: 36px;
+        display: grid;
+        place-items: center;
+      }
+
+      .modal-footer {
+        border-top: 1px solid var(--line);
+        padding: 18px 28px 24px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 14px;
+        flex-wrap: wrap;
+      }
+
+      .tracking-page-header {
+        height: 84px;
+        background: #fff;
+        border-bottom: 1px solid var(--line);
+        display: flex;
+        align-items: center;
+        padding: 0 28px;
+        font-size: 20px;
+        font-weight: 700;
+      }
+
+      .tracking-toolbar {
+        background: #fff;
+        border-bottom: 1px solid var(--line);
+        padding: 18px 28px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        flex-wrap: wrap;
+      }
+
+      .tracking-toolbar-left,
+      .tracking-toolbar-right,
+      .tracking-inline-group,
+      .tracking-summary-strip {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        flex-wrap: wrap;
+      }
+
+      .tracking-title-row {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        flex-wrap: wrap;
+      }
+
+      .tracking-page-title {
+        font-size: 22px;
+        font-weight: 700;
+        letter-spacing: -0.03em;
+      }
+
+      .tracking-meta-text {
+        color: var(--muted);
+        font-size: 12px;
+        font-weight: 600;
+      }
+
+      .tracking-summary-panel {
+        background: #fff;
+        border-bottom: 1px solid var(--line);
+        padding: 16px 28px;
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+      }
+
+      .summary-strip-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        flex-wrap: wrap;
+      }
+
+      .summary-strip-chip {
+        height: 36px;
+        padding: 0 14px;
+        border-radius: 10px;
+        border: 1px solid var(--line-strong);
+        background: #fafbff;
+        color: var(--text);
+        font-size: 13px;
+        font-weight: 700;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+      }
+
+      .summary-strip-label {
+        min-width: 74px;
+        color: var(--muted);
+        font-size: 13px;
+        font-weight: 600;
+      }
+
+      .tracking-detail-tabs {
+        background: #fff;
+        border-bottom: 1px solid var(--line);
+        padding: 0 28px;
+        display: flex;
+        gap: 28px;
+      }
+
+      .tracking-detail-body {
+        display: flex;
+        flex-direction: column;
+        gap: 16px;
+        padding-top: 18px;
+      }
+
+      .filter-panel {
+        padding: 18px 20px 20px;
+      }
+
+      .filter-title {
+        font-size: 16px;
+        font-weight: 700;
+        margin-bottom: 14px;
+      }
+
+      .filter-grid {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 14px 12px;
+      }
+
+      .filter-field {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+      }
+
+      .filter-field-label {
+        color: var(--muted-strong);
+        font-size: 12px;
+        font-weight: 700;
+      }
+
+      .icon-select {
+        position: relative;
+        display: flex;
+        align-items: center;
+      }
+
+      .icon-select::before {
+        content: "⌄";
+        position: absolute;
+        right: 14px;
+        color: var(--muted);
+        pointer-events: none;
+      }
+
+      .icon-select select {
+        width: 100%;
+        appearance: none;
+        padding-right: 34px;
+      }
+
+      .channel-chip-row {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        flex-wrap: wrap;
+        min-height: 40px;
+        padding: 0 12px;
+        border: 1px solid var(--line-strong);
+        border-radius: 10px;
+        background: #fff;
+      }
+
+      .channel-chip {
+        width: 18px;
+        height: 18px;
+        border-radius: 50%;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        color: #fff;
+        font-size: 9px;
+        font-weight: 800;
+      }
+
+      .tracking-chart-panel {
+        padding: 18px 20px 20px;
+      }
+
+      .chart-toolbar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        flex-wrap: wrap;
+        margin-bottom: 14px;
+      }
+
+      .chart-toolbar-left,
+      .chart-toolbar-right {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        flex-wrap: wrap;
+      }
+
+      .mini-select {
+        height: 36px;
+        min-width: 96px;
+        border-radius: 10px;
+        border: 1px solid var(--line-strong);
+        padding: 0 12px;
+        background: #fff;
+      }
+
+      .tracking-multiline-chart {
+        border-top: 1px solid #eff1f7;
+        padding-top: 18px;
+      }
+
+      .tracking-chart-svg {
+        width: 100%;
+        height: auto;
+        display: block;
+      }
+
+      .tracking-legend-grid {
+        margin-top: 12px;
+        display: grid;
+        grid-template-columns: repeat(5, minmax(0, 1fr));
+        gap: 8px;
+      }
+
+      .tracking-legend-item {
+        min-height: 36px;
+        border-radius: 10px;
+        background: #f7f8fc;
+        color: #565d6d;
+        padding: 0 10px;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 12px;
+        font-weight: 700;
+      }
+
+      .tracking-summary-metrics {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 14px;
+      }
+
+      .summary-metric-card {
+        padding: 18px 20px;
+      }
+
+      .summary-metric-label {
+        color: var(--muted);
+        font-size: 12px;
+        margin-bottom: 10px;
+      }
+
+      .summary-metric-value {
+        font-size: 34px;
+        font-weight: 700;
+        letter-spacing: -0.04em;
+      }
+
+      .detail-table-panel {
+        overflow: auto;
+      }
+
+      .tracking-data-table {
+        width: 100%;
+        border-collapse: collapse;
+        min-width: 1220px;
+      }
+
+      .tracking-data-table th,
+      .tracking-data-table td {
+        border-bottom: 1px solid #edf0f6;
+        padding: 10px 12px;
+        text-align: left;
+        vertical-align: top;
+        font-size: 12px;
+      }
+
+      .tracking-data-table th {
+        background: #fbfcff;
+        color: var(--muted);
+        font-weight: 700;
+        white-space: nowrap;
+      }
+
+      .tracking-data-table td.metric-column,
+      .tracking-data-table th.metric-column {
+        background: #f4f8ff;
+      }
+
+      .tracking-table-content {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        min-width: 180px;
+      }
+
+      .tracking-content-thumb {
+        width: 44px;
+        height: 44px;
+        border-radius: 8px;
+        background: linear-gradient(135deg, #1e1f26, #6f4f45);
+        flex: 0 0 auto;
+      }
+
+      .tracking-content-title {
+        font-size: 12px;
+        font-weight: 700;
+        line-height: 1.4;
+      }
+
+      .tracking-content-sub {
+        color: var(--muted);
+        font-size: 11px;
+        margin-top: 2px;
+      }
+
+      .metric-subrow {
+        color: var(--muted-strong);
+        font-size: 11px;
+        margin-top: 4px;
+      }
+
+      .delta-up,
+      .delta-down,
+      .delta-neutral {
+        font-weight: 700;
+        font-size: 11px;
+      }
+
+      .delta-up {
+        color: var(--green);
+      }
+
+      .delta-down {
+        color: var(--red);
+      }
+
+      .delta-neutral {
+        color: var(--muted);
+      }
+
+      .checkbox-cell {
+        width: 28px;
+      }
+
+      .row-check {
+        width: 14px;
+        height: 14px;
+        border: 1px solid #b9bfd0;
+        border-radius: 3px;
+        background: #fff;
+        display: inline-block;
+      }
+
+      .row-check.selected {
+        background: #635bff;
+        border-color: #635bff;
+        box-shadow: inset 0 0 0 2px #fff;
+      }
+
+      .footer-actions {
+        display: flex;
+        gap: 10px;
+      }
+
+      @media (max-width: 1440px) {
+        .metric-grid {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+
+        .hero-top,
+        .detail-grid {
+          grid-template-columns: 1fr;
+        }
+
+        .compact-row {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+
+        .filter-grid,
+        .tracking-summary-metrics,
+        .tracking-legend-grid {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+
+      }
+
+      @media (max-width: 1080px) {
+        .app-shell {
+          grid-template-columns: 1fr;
+        }
+
+        .sidebar {
+          display: none;
+        }
+
+        .campaign-select {
+          min-width: 0;
+          flex: 1;
+        }
+
+        .metric-grid,
+        .form-grid,
+        .choice-grid,
+        .step-indicator,
+        .content-pick {
+          grid-template-columns: 1fr;
+        }
+
+        .filter-grid,
+        .tracking-summary-metrics,
+        .tracking-legend-grid {
+          grid-template-columns: 1fr;
+        }
+
+        .compact-row {
+          grid-template-columns: 1fr;
+        }
+
+        .legend-wrap {
+          gap: 8px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="text/babel">
+      const { useEffect, useMemo, useState } = React;
+
+      const tabs = ["상세 정보", "인플루언서", "콘텐츠", "리포트", "성과 추이"];
+
+      const trackingSeed = [
+        {
+          id: "trk-1",
+          name: "26.03 봄맞이 헤어 기기 스타일링 캠페인",
+          status: "active",
+          statusLabel: "수집 중",
+          period: "2026.04.01 - 2026.04.30",
+          updatedAt: "오늘 01:02",
+          series: {
+            조회수: [280, 420, 610, 730, 890, 1010, 1180, 1260, 1340, 1460, 1520, 1680],
+            좋아요: [48, 64, 92, 120, 148, 164, 180, 194, 212, 238, 254, 272],
+            댓글: [4, 8, 10, 12, 13, 17, 19, 21, 24, 27, 29, 31],
+            참여율: [2.6, 2.8, 3.2, 3.5, 3.6, 3.8, 4.1, 4.0, 4.2, 4.4, 4.6, 4.9],
+          },
+          contentCount: 18,
+          contentType: "인스타그램 피드",
+          contentInsights: [
+            { id: "c1", title: "블렌드 최저가 공구 open", account: "@brand_official", series: { "조회 수": [620, 760, 910, 1080, 1260, 1480, 1680], "좋아요 수": [92, 118, 144, 176, 210, 244, 272], "댓글 수": [9, 12, 16, 20, 24, 28, 31], "저장 수": [18, 24, 29, 36, 41, 48, 56], "공유 수": [6, 8, 9, 12, 14, 16, 18], "리포스트 수": [1, 2, 2, 3, 4, 4, 5], "인용 수": [0, 1, 1, 1, 2, 2, 3] } },
+            { id: "c2", title: "브랜드 체험형 릴스 1차 업로드", account: "@creator_jane", series: { "조회 수": [540, 680, 790, 920, 1080, 1260, 1420], "좋아요 수": [80, 102, 124, 149, 176, 208, 238], "댓글 수": [7, 10, 13, 15, 18, 21, 24], "저장 수": [15, 18, 23, 28, 34, 40, 47], "공유 수": [5, 6, 7, 9, 11, 13, 16], "리포스트 수": [1, 1, 2, 2, 3, 3, 4], "인용 수": [0, 0, 1, 1, 1, 2, 2] } },
+            { id: "c3", title: "후기 카드형 피드 업로드", account: "@review_lab", series: { "조회 수": [480, 590, 710, 820, 940, 1060, 1190], "좋아요 수": [72, 88, 110, 132, 151, 174, 194], "댓글 수": [6, 8, 11, 14, 16, 19, 21], "저장 수": [12, 15, 18, 23, 27, 32, 36], "공유 수": [4, 5, 6, 7, 8, 10, 11], "리포스트 수": [0, 1, 1, 2, 2, 2, 3], "인용 수": [0, 0, 0, 1, 1, 1, 1] } },
+          ],
+        },
+        {
+          id: "trk-2",
+          name: "리그램 링크 검증 트래킹",
+          status: "paused",
+          statusLabel: "일시 중지",
+          period: "2026.04.03 - 2026.04.28",
+          updatedAt: "어제 19:18",
+          series: {
+            조회수: [90, 110, 124, 132, 140, 148, 154, 162, 170, 182, 196, 208],
+            좋아요: [12, 16, 18, 22, 24, 29, 31, 35, 36, 42, 44, 49],
+            댓글: [1, 1, 2, 2, 3, 4, 4, 4, 5, 5, 5, 6],
+            참여율: [1.2, 1.4, 1.5, 1.6, 1.8, 1.9, 2.0, 2.1, 2.0, 2.2, 2.3, 2.4],
+          },
+          contentCount: 7,
+          contentType: "엑스 콘텐츠",
+          contentInsights: [
+            { id: "c4", title: "이벤트 공지형 엑스 카드 포스트", account: "@brand_alert_now", series: { "조회 수": [102, 118, 134, 148, 162, 184, 208], "좋아요 수": [20, 24, 28, 33, 37, 43, 49], "댓글 수": [1, 2, 2, 3, 4, 5, 6], "저장 수": [3, 4, 5, 6, 7, 8, 9], "공유 수": [6, 7, 8, 10, 11, 13, 15], "리포스트 수": [2, 2, 3, 3, 4, 5, 6], "인용 수": [1, 1, 1, 2, 2, 3, 3] } },
+            { id: "c5", title: "링크 검증용 서브 포스트", account: "@promo_check", series: { "조회 수": [88, 102, 116, 130, 146, 164, 182], "좋아요 수": [16, 20, 24, 28, 33, 38, 42], "댓글 수": [1, 1, 2, 2, 3, 4, 5], "저장 수": [2, 3, 4, 5, 6, 7, 8], "공유 수": [4, 5, 6, 7, 9, 10, 12], "리포스트 수": [1, 2, 2, 3, 3, 4, 5], "인용 수": [0, 1, 1, 1, 2, 2, 2] } },
+            { id: "c6", title: "리그램 경로 확인 포스트", account: "@campaign_ops", series: { "조회 수": [76, 84, 96, 108, 118, 132, 144], "좋아요 수": [12, 15, 18, 22, 26, 30, 35], "댓글 수": [0, 1, 1, 2, 2, 3, 4], "저장 수": [1, 2, 3, 3, 4, 5, 6], "공유 수": [3, 4, 5, 5, 6, 8, 9], "리포스트 수": [1, 1, 1, 2, 2, 3, 4], "인용 수": [0, 0, 1, 1, 1, 1, 2] } },
+          ],
+        },
+      ];
+
+      const metricOptions = ["조회 수", "좋아요 수", "댓글 수", "저장 수", "공유 수", "리포스트 수", "인용 수"];
+
+      const metricHelperText = {
+        "조회 수": "조회수 데이터 지원 계정 기준 집계",
+        "좋아요 수": "좋아요 데이터 지원 계정 기준 집계",
+        "댓글 수": "댓글 데이터 지원 콘텐츠 기준 집계",
+        "저장 수": "저장 수 지원 콘텐츠 기준 집계",
+        "공유 수": "공유 수 집계 가능 계정 기준 집계",
+        "리포스트 수": "리포스트 지원 채널 기준 집계",
+        "인용 수": "인용 수 지원 채널 기준 집계",
+      };
+
+
+      const comparisonDates = ["04.08", "04.09", "04.10", "04.11", "04.12", "04.13", "04.14", "04.15", "04.16", "04.17", "04.18", "04.19", "04.20"];
+      const detailDates = ["05-27", "05-28", "05-29", "05-30", "05-31", "06-01", "06-02", "06-03", "06-04"];
+      const detailLegendColors = ["#ff8a7a", "#9ed36a", "#5e89ff", "#f4c83e", "#8ad7d0", "#8b7dff", "#d6a0ff", "#64cba9", "#d988a8", "#3f7ecf"];
+
+      const contentLibrary = [
+        {
+          id: "cnt-1",
+          title: "블렌드 최저가 공구 open",
+          subtitle: "브랜드 공동구매 프로모션 1차 업로드",
+          contentTypeLabel: "인스타그램 피드",
+          createdAt: "2026.04.12 11:59",
+          accountName: "한끼마켓",
+          accountHandle: "@hankki_1004",
+          accountSubtext: "Instagram Feed",
+          avatarLabel: "한",
+        },
+        {
+          id: "cnt-2",
+          title: "브랜드 체험형 릴스 1차 업로드",
+          subtitle: "오프라인 체험 포인트 중심 숏폼",
+          contentTypeLabel: "인스타그램 릴스",
+          createdAt: "2026.04.11 17:40",
+          accountName: "김대박 일상",
+          accountHandle: "@gimdaebak",
+          accountSubtext: "Instagram Reels",
+          avatarLabel: "김",
+        },
+        {
+          id: "cnt-3",
+          title: "리뷰 중심 유튜브 쇼츠 공개",
+          subtitle: "제품 포인트 요약형 세로 영상",
+          contentTypeLabel: "유튜브 쇼츠",
+          createdAt: "2026.04.10 09:12",
+          accountName: "위고 잠실",
+          accountHandle: "@wgh_jamsil",
+          accountSubtext: "YouTube Shorts",
+          avatarLabel: "위",
+        },
+        {
+          id: "cnt-4",
+          title: "사용 후기 브이로그 롱폼 업로드",
+          subtitle: "상세 사용 경험과 구매 유도 메시지 포함",
+          contentTypeLabel: "유튜브 롱폼",
+          createdAt: "2026.04.09 14:20",
+          accountName: "푸드랩 채널",
+          accountHandle: "@foodlab_daily",
+          accountSubtext: "YouTube Long-form",
+          avatarLabel: "푸",
+        },
+        {
+          id: "cnt-5",
+          title: "틱톡 밈형 숏클립 확산 콘텐츠",
+          subtitle: "트렌드 사운드 기반 챌린지 편집본",
+          contentTypeLabel: "틱톡 콘텐츠",
+          createdAt: "2026.04.08 19:06",
+          accountName: "fit_daebak",
+          accountHandle: "@fit_daebak",
+          accountSubtext: "TikTok",
+          avatarLabel: "핏",
+        },
+        {
+          id: "cnt-6",
+          title: "브랜드 키워드 요약 네이버 블로그 포스팅",
+          subtitle: "검색 유입형 장문 리뷰 콘텐츠",
+          contentTypeLabel: "네이버 블로그",
+          createdAt: "2026.04.08 10:33",
+          accountName: "소비일기",
+          accountHandle: "@smart_review_note",
+          accountSubtext: "Naver Blog",
+          avatarLabel: "소",
+        },
+        {
+          id: "cnt-7",
+          title: "이벤트 공지형 엑스 카드 포스트",
+          subtitle: "빠른 도달 목적의 안내형 콘텐츠",
+          contentTypeLabel: "엑스 콘텐츠",
+          createdAt: "2026.04.07 18:45",
+          accountName: "브랜드 알림봇",
+          accountHandle: "@brand_alert_now",
+          accountSubtext: "X",
+          avatarLabel: "알",
+        },
+      ];
+
+      function formatNumber(value) {
+        return new Intl.NumberFormat("ko-KR").format(value);
+      }
+
+      function getContentTypeIcon(type) {
+        if (type?.includes("인스타그램")) return "IG";
+        if (type?.includes("유튜브")) return "YT";
+        if (type?.includes("틱톡")) return "TT";
+        if (type?.includes("엑스")) return "X";
+        if (type?.includes("네이버 블로그")) return "NB";
+        return "CT";
+      }
+
+      function normalizeSeries(values, targetLength) {
+        if (!values?.length) return Array.from({ length: targetLength }, () => 0);
+        if (values.length === targetLength) return values;
+
+        return Array.from({ length: targetLength }, (_, index) => {
+          const position = (index * (values.length - 1)) / Math.max(targetLength - 1, 1);
+          const leftIndex = Math.floor(position);
+          const rightIndex = Math.min(Math.ceil(position), values.length - 1);
+          const leftValue = values[leftIndex];
+          const rightValue = values[rightIndex];
+          const ratio = position - leftIndex;
+          return leftValue + (rightValue - leftValue) * ratio;
+        });
+      }
+
+      function buildTrackingDetailAccounts(tracking, metric) {
+        const fallbackAccounts = [
+          "@music_moments",
+          "@music_moments_kr",
+          "@brand_official",
+          "@creator_jane",
+          "@review_lab",
+          "@fit_daebak",
+          "@wgh_jamsil",
+          "@quick_clips",
+          "@trend_archive",
+          "@sound_review",
+        ];
+        const baseInsights = tracking?.contentInsights?.length ? tracking.contentInsights : [
+          { id: "fallback-1", account: "@brand_official", series: { [metric]: [110, 145, 182, 224, 270, 308, 344] } },
+          { id: "fallback-2", account: "@creator_jane", series: { [metric]: [84, 102, 126, 148, 169, 188, 210] } },
+          { id: "fallback-3", account: "@review_lab", series: { [metric]: [62, 77, 95, 118, 132, 148, 164] } },
+        ];
+
+        return Array.from({ length: 10 }, (_, index) => {
+          const base = baseInsights[index % baseInsights.length];
+          const baseValues = normalizeSeries(base.series?.[metric] || [40, 55, 72, 96, 124, 150, 170], detailDates.length);
+          const drift = 1 + ((index % 5) - 2) * 0.08;
+          const slope = 1 + index * 0.02;
+          return {
+            id: `${base.id}-${index}`,
+            account: fallbackAccounts[index] || `${base.account}_${index + 1}`,
+            values: baseValues.map((value, pointIndex) => Math.max(0, Math.round(value * drift + pointIndex * 14 * slope + index * 8))),
+          };
+        });
+      }
+
+      function buildTrackingDetailRows(tracking) {
+        const metricKey = "조회 수";
+        const baseInsights = tracking?.contentInsights?.length ? tracking.contentInsights : [];
+
+        return Array.from({ length: 14 }, (_, index) => {
+          const libraryItem = contentLibrary[index % contentLibrary.length];
+          const insight = baseInsights[index % Math.max(baseInsights.length, 1)] || {
+            series: { [metricKey]: [42, 56, 73, 95, 122, 144, 166] },
+          };
+          const trendBase = normalizeSeries(insight.series?.[metricKey] || [42, 56, 73, 95, 122, 144, 166], detailDates.length);
+          const dailyValues = trendBase.map((value, pointIndex) => Math.max(0, Math.round(value / 12 + index * 2 + pointIndex * ((index % 4) + 1))));
+          return {
+            id: `row-${index + 1}`,
+            no: index + 1,
+            title: libraryItem.title,
+            date: libraryItem.createdAt.slice(0, 10),
+            metricTotal: formatNumber(1234567 - index * 10234),
+            status: index % 3 === 0 ? "진행 대비 중립" : index % 3 === 1 ? "진행 대비 상승" : "진행 대비 하락",
+            dailyValues,
+          };
+        });
+      }
+
+      function getDeltaClass(value) {
+        if (value > 0) return "delta-up";
+        if (value < 0) return "delta-down";
+        return "delta-neutral";
+      }
+
+      function getDeltaText(value) {
+        if (value > 0) return `+${value}`;
+        if (value < 0) return `${value}`;
+        return "-";
+      }
+
+      function Sidebar({ activeMenu }) {
+        const items = [
+          ["대시보드", ""],
+          ["알림", "43"],
+          ["인플루언서 찾기", ""],
+          ["인플루언서 관리", ""],
+          ["인플루언서 랭킹", ""],
+          ["AI 리스트업", ""],
+          ["콘텐츠 라이브러리", ""],
+          ["콘텐츠 트래킹", ""],
+          ["캠페인 관리", "NEW", true],
+          ["DM/이메일 발송", ""],
+        ];
+
+        return (
+          <aside className="sidebar">
+            <div className="brand">
+              <div className="brand-mark">피</div>
+              <div className="brand-name">피처링 온보딩</div>
+            </div>
+            <div className="search">
+              <span className="search-icon" />
+              <span>계정 및 채널 검색</span>
+            </div>
+
+            <div className="nav-section-label">인플루언서</div>
+            {items.slice(0, 6).map(([label, badge]) => (
+              <div key={label} className="nav-item">
+                <span className="nav-icon" />
+                <span>{label}</span>
+                {badge ? <span className="nav-badge">{badge}</span> : null}
+              </div>
+            ))}
+
+            <div className="nav-section-label">캠페인</div>
+            {items.slice(6).map(([label, badge, active]) => (
+              <div key={label} className={`nav-item ${activeMenu === label || (!activeMenu && active) ? "active" : ""}`}>
+                <span className="nav-icon" />
+                <span>{label}</span>
+                {badge ? <span className={badge === "NEW" ? "nav-new" : "nav-badge"}>{badge}</span> : null}
+              </div>
+            ))}
+
+            <div className="sidebar-footer">
+              <div>서비스 가이드 ↗</div>
+              <div>인사이트/블로그 ↗</div>
+              <div className="user-chip">
+                <div className="user-avatar">✳</div>
+                <span>sini</span>
+              </div>
+            </div>
+          </aside>
+        );
+      }
+
+      function TopArea({ activeTab, onTabChange }) {
+        return (
+          <>
+            <header className="top-header">캠페인 관리</header>
+            <div className="campaign-toolbar">
+              <button className="back-button">‹</button>
+              <div className="campaign-select">
+                <span>[인스타그램 피드] sssss</span>
+                <span>⌄</span>
+              </div>
+              <button className="icon-button">⋯</button>
+              <div className="status-pill">
+                <span className="status-dot" />
+                진행 중
+              </div>
+            </div>
+            <nav className="tabs">
+              {tabs.map((tab) => (
+                <button
+                  key={tab}
+                  className={`tab-button ${activeTab === tab ? "active" : ""}`}
+                  onClick={() => onTabChange(tab)}
+                >
+                  {tab}
+                </button>
+              ))}
+            </nav>
+          </>
+        );
+      }
+
+      function TrackingDetailTopArea({ tracking, onBack }) {
+        return (
+          <>
+            <header className="tracking-page-header">콘텐츠 트래킹</header>
+            <div className="tracking-toolbar">
+              <div className="tracking-toolbar-left">
+                <button className="back-button" onClick={onBack}>‹</button>
+                <div>
+                  <div className="tracking-title-row">
+                    <div className="tracking-page-title">{tracking?.name || "콘텐츠 트래킹 상세"}</div>
+                    <button className="icon-button" style={{ width: 36, height: 36 }}>✎</button>
+                    <div className={`status-badge ${tracking?.status || "active"}`}>{tracking?.statusLabel || "수집 중"}</div>
+                  </div>
+                </div>
+              </div>
+              <div className="tracking-toolbar-right">
+                <div className="tracking-meta-text">생성자 : Gina / 생성일시 : 2025. 05. 27 (화) 14:30</div>
+                <button className="ghost-button" onClick={onBack}>연결된 캠페인 바로가기 ↗</button>
+              </div>
+            </div>
+            <div className="tracking-summary-panel">
+              <div className="summary-strip-row">
+                <div className="tracking-summary-strip">
+                  <div className="summary-strip-chip">
+                    <span>✓</span>
+                    <span>데이터 수집 상태</span>
+                  </div>
+                  <button className="ghost-button" style={{ height: 36 }}>수집 대기</button>
+                </div>
+                <div className="tracking-meta-text">2025. 06. 04 05:00 업데이트됨</div>
+              </div>
+              <div className="tracking-inline-group">
+                <div className="summary-strip-label">수집 기간</div>
+                <div style={{ fontSize: 14, fontWeight: 700 }}>{tracking?.period || "2025. 05. 27 - 2025. 06. 27"}</div>
+                <div className="tracking-meta-text">(총 32일)</div>
+              </div>
+            </div>
+          </>
+        );
+      }
+
+      function MetricCard({ label, value, subtext, icon }) {
+        return (
+          <div className="panel metric-card">
+            <div className="metric-label">{label}</div>
+            <div className="metric-value">
+              {icon ? <span className="metric-icon">{icon}</span> : null}
+              <span>{value}</span>
+            </div>
+            {subtext ? <div className="metric-subtext">{subtext}</div> : null}
+          </div>
+        );
+      }
+
+      function DetailInfoTab() {
+        return (
+          <div className="detail-grid">
+            <div className="panel detail-card">
+              <div className="detail-header">
+                <div>
+                  <div className="caption">Last update: 2026. 04. 13</div>
+                  <div className="page-title">[인스타그램 피드] sssss</div>
+                </div>
+                <button className="ghost-button">✎ 캠페인 정보 수정</button>
+              </div>
+              <table className="detail-table">
+                <tbody>
+                  <tr>
+                    <th>캠페인 설명</th>
+                    <td>-</td>
+                  </tr>
+                  <tr>
+                    <th>태그</th>
+                    <td><span className="tag soft-orange">F&amp;B</span></td>
+                  </tr>
+                  <tr>
+                    <th>캠페인 기간</th>
+                    <td>2025. 01. 09 ~ 2025. 02. 11</td>
+                  </tr>
+                  <tr>
+                    <th>캠페인 유형</th>
+                    <td className="tag-row">
+                      <span className="tag soft-purple">무가 시딩</span>
+                      <span className="tag soft-purple">유가 시딩</span>
+                      <span className="tag soft-purple">오프라인/방문</span>
+                    </td>
+                  </tr>
+                  <tr>
+                    <th>브랜드명</th>
+                    <td>피처링</td>
+                  </tr>
+                  <tr>
+                    <th>콘텐츠 업로드율</th>
+                    <td>1/2 (50%)</td>
+                  </tr>
+                  <tr>
+                    <th>인플루언서 카테고리</th>
+                    <td className="tag-row">
+                      <span className="tag soft-orange">F&amp;B</span>
+                      <span className="tag soft-purple">여행/관광</span>
+                      <span className="tag soft-purple">사진/영상</span>
+                    </td>
+                  </tr>
+                  <tr>
+                    <th>담당자</th>
+                    <td style={{ display: "flex", alignItems: "center", gap: 12 }}>
+                      <span className="small-avatar">티</span>
+                      <span>티나</span>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <div className="stack">
+              <div className="panel side-panel">
+                <div className="summary-header">
+                  <div className="section-title">메모</div>
+                  <button className="ghost-button">✎ 내용 수정</button>
+                </div>
+                <div className="memo-box">
+                  메모를 입력할 수 있습니다. 메모를 입력할 수 있습니다. 메모를 입력할 수
+                  있습니다. 메모를 입력할 수 있습니다. 메모를 입력할 수 있습니다.
+                  메모를 입력할 수 있습니다. 메모를 입력할 수 있습니다.
+                </div>
+                <div className="metric-subtext">999/1,000</div>
+              </div>
+              <div className="panel side-panel">
+                <div className="summary-header">
+                  <div className="section-title">첨부 파일</div>
+                  <button className="ghost-button">＋ 파일 추가</button>
+                </div>
+                <div className="upload-box" style={{ minHeight: 280, display: "grid", placeItems: "center", textAlign: "center" }}>
+                  계약서, 가이드, 참고 이미지 등
+                  <br />
+                  캠페인 관련 파일을 업로드해 팀원과 공유하세요.
+                </div>
+              </div>
+            </div>
+          </div>
+        );
+      }
+
+      function InfluencerTab() {
+        return (
+          <div className="stack">
+            <div className="metric-grid">
+              <MetricCard label="전체 인플루언서 수" value="2명" subtext="/500" />
+              <MetricCard label="평균 팔로워 수" value="11,353명" />
+              <MetricCard label="콘텐츠 업로드율" value="50%" subtext="(1/2)" />
+              <MetricCard label="캠페인 참여율" value="82%" subtext="최근 7일 기준" />
+            </div>
+            <div className="panel table-panel">
+              <div className="toolbar-row">
+                <div className="filter-group">
+                  <button className="select-chip">플랫폼 ⌄</button>
+                  <button className="select-chip">인플루언서 카테고리 ⌄</button>
+                  <button className="select-chip">콘텐츠 유형 ⌄</button>
+                </div>
+                <div className="filter-group">
+                  <input className="text-input" style={{ width: 280 }} defaultValue="아이디, 닉네임, 카테고리 검색" />
+                  <button className="ghost-button">＋ 인플루언서 추가</button>
+                </div>
+              </div>
+              <table className="admin-table">
+                <thead>
+                  <tr>
+                    <th>계정</th>
+                    <th>카테고리</th>
+                    <th>팔로워/구독자 수</th>
+                    <th>콘텐츠 수</th>
+                    <th>콘텐츠 유형</th>
+                    <th>추가 일시</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td>gimdaebak</td>
+                    <td><span className="tag soft-orange">F&amp;B</span> <span className="tag soft-purple">여행/관광</span></td>
+                    <td>1,124</td>
+                    <td>0</td>
+                    <td>-</td>
+                    <td>2026. 04. 14 11:59</td>
+                  </tr>
+                  <tr>
+                    <td>hankki_1004</td>
+                    <td><span className="tag soft-orange">F&amp;B</span> <span className="tag soft-purple">사진/영상</span></td>
+                    <td>21,582</td>
+                    <td>1</td>
+                    <td>인스타그램</td>
+                    <td>2026. 03. 31 13:45</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        );
+      }
+
+      function ContentsTab() {
+        return (
+          <div className="stack">
+            <div className="metric-grid">
+              <MetricCard label="전체 콘텐츠 수" value="1개" subtext="/500개" />
+              <MetricCard label="콘텐츠 업로드율" value="50%" subtext="(1/2)" />
+              <MetricCard label="총 광고비" value="-원" />
+              <MetricCard label="전체 CPE" value="-원" />
+            </div>
+            <div className="panel table-panel">
+              <div className="toolbar-row">
+                <div className="filter-group">
+                  <button className="ghost-button">☰ 목록형</button>
+                  <button className="ghost-button">▣ 카드형</button>
+                  <button className="select-chip">필터 ⌄</button>
+                </div>
+                <div className="filter-group">
+                  <button className="ghost-button">⟳ 일괄 업데이트</button>
+                  <button className="ghost-button">＋ 콘텐츠 추가</button>
+                  <button className="ghost-button">⚙ 컬럼 설정</button>
+                </div>
+              </div>
+              <table className="admin-table">
+                <thead>
+                  <tr>
+                    <th>No.</th>
+                    <th>콘텐츠</th>
+                    <th>계정/채널</th>
+                    <th>이메일</th>
+                    <th>참고사항</th>
+                    <th>인플루언서 카테고리</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td>1</td>
+                    <td>
+                      <div className="content-title">
+                        <div className="thumb" />
+                        <div>
+                          블렌드 최저가 공구 open
+                          <div className="inline-note">인스타그램</div>
+                        </div>
+                      </div>
+                    </td>
+                    <td>hankki_1004</td>
+                    <td>미입력</td>
+                    <td>미입력</td>
+                    <td><span className="tag soft-orange">F&amp;B</span> <span className="tag soft-purple">사진/영상</span></td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        );
+      }
+
+      function ReportTab() {
+        const cards = [
+          ["총 인플루언서 수", "1명"],
+          ["총 콘텐츠 수", "1개"],
+          ["총 광고비", "-"],
+          ["총 조회 수", "-"],
+          ["총 좋아요 수", "-"],
+          ["총 댓글 수", "20개"],
+          ["총 공유 수", "0회"],
+          ["총 저장 수", "-"],
+          ["총 참여 수", "-"],
+          ["총 도달 수", "-"],
+          ["총 인게이지먼트 수", "20개"],
+          ["전체 CPE", "-"],
+        ];
+        return (
+          <div className="panel" style={{ padding: "26px 24px" }}>
+            <div className="summary-header">
+              <div>
+                <div className="section-title">전체 성과 요약</div>
+                <div className="section-copy">
+                  캠페인에 참여한 인플루언서 및 콘텐츠의 성과 요약입니다.
+                </div>
+              </div>
+              <button className="ghost-button">공유하기</button>
+            </div>
+            <div className="metric-grid" style={{ marginTop: 24 }}>
+              {cards.map(([label, value]) => (
+                <MetricCard key={label} label={label} value={value} />
+              ))}
+            </div>
+          </div>
+        );
+      }
+
+      function ContentPerformancePanel({ tracking, metric }) {
+        const width = 620;
+        const height = 260;
+        const padding = { top: 18, right: 22, bottom: 34, left: 42 };
+        const colors = ["#655cff", "#35c5b4", "#f18f4d", "#e25252"];
+        const seriesList = (tracking.contentInsights || []).slice(0, 4);
+        const normalizeSeries = (values, targetLength) => {
+          if (!values?.length) return Array.from({ length: targetLength }, () => 0);
+          if (values.length === targetLength) return values;
+
+          return Array.from({ length: targetLength }, (_, index) => {
+            const position = (index * (values.length - 1)) / Math.max(targetLength - 1, 1);
+            const leftIndex = Math.floor(position);
+            const rightIndex = Math.min(Math.ceil(position), values.length - 1);
+            const leftValue = values[leftIndex];
+            const rightValue = values[rightIndex];
+            const ratio = position - leftIndex;
+            return leftValue + (rightValue - leftValue) * ratio;
+          });
+        };
+
+        const normalizedSeriesList = seriesList.map((item) => ({
+          ...item,
+          normalizedValues: normalizeSeries(item.series[metric] || [], comparisonDates.length),
+        }));
+        const allValues = normalizedSeriesList.flatMap((item) => item.normalizedValues);
+        const max = Math.max(...allValues, 1) * 1.15;
+
+        const getPoint = (value, index, total) => {
+          const x =
+            padding.left +
+            (index * (width - padding.left - padding.right)) / Math.max(total - 1, 1);
+          const y =
+            height -
+            padding.bottom -
+            ((value / max) * (height - padding.top - padding.bottom));
+          return [x, y];
+        };
+
+        const pathFromSeries = (values) =>
+          values
+            .map((value, index) => {
+              const [x, y] = getPoint(value, index, values.length);
+              return `${index === 0 ? "M" : "L"} ${x} ${y}`;
+            })
+            .join(" ");
+
+        return (
+          <div className="chart-shell">
+            <div className="chart-header">
+              <div>
+                <div className="section-title" style={{ fontSize: 18 }}>주요 지표별 추이 그래프</div>
+                <div className="section-copy">추적 중인 계정들의 주요 지표 변화를 같은 축에서 비교해 성과 차이를 빠르게 확인할 수 있습니다.</div>
+              </div>
+              <div className="chart-legend">
+                <span className="legend-item"><span className="legend-dot" style={{ background: "#655cff" }} />계정별 라인 비교</span>
+              </div>
+            </div>
+            <div className="multiline-chart">
+              <svg viewBox={`0 0 ${width} ${height}`} className="chart-svg" preserveAspectRatio="xMidYMid meet">
+                {[0, 1, 2, 3].map((line) => {
+                  const y = padding.top + ((height - padding.top - padding.bottom) / 3) * line;
+                  return (
+                    <line
+                      key={line}
+                      x1={padding.left}
+                      y1={y}
+                      x2={width - padding.right}
+                      y2={y}
+                      className="grid-line"
+                    />
+                  );
+                })}
+                {comparisonDates.map((label, index) => {
+                  const [x] = getPoint(0, index, comparisonDates.length);
+                  return (
+                    <text
+                      key={label}
+                      x={x}
+                      y={height - 12}
+                      textAnchor="middle"
+                      className="axis-label"
+                    >
+                      {label}
+                    </text>
+                  );
+                })}
+                {[0, 1, 2, 3].map((tick) => {
+                  const value = Math.round((max / 3) * (3 - tick));
+                  const y = padding.top + ((height - padding.top - padding.bottom) / 3) * tick + 4;
+                  return (
+                    <text key={tick} x={12} y={y} className="axis-label">
+                      {formatNumber(value)}
+                    </text>
+                  );
+                })}
+                {normalizedSeriesList.map((content, index) => {
+                  const color = colors[index % colors.length];
+                  const values = content.normalizedValues || [];
+                  return (
+                    <g key={content.id}>
+                      <path
+                        d={pathFromSeries(values)}
+                        fill="none"
+                        stroke={color}
+                        strokeWidth="3"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                      />
+                      {values.map((value, valueIndex) => {
+                        const [x, y] = getPoint(value, valueIndex, values.length);
+                        return <circle key={`${content.id}-${valueIndex}`} cx={x} cy={y} r="2.5" fill={color} />;
+                      })}
+                    </g>
+                  );
+                })}
+              </svg>
+            </div>
+            <div className="legend-wrap">
+              {normalizedSeriesList.map((content, index) => (
+                <div key={content.id} className="legend-tag">
+                  <span className="legend-swatch" style={{ background: colors[index % colors.length] }} />
+                  <span>{content.account}</span>
+                </div>
+              ))}
+            </div>
+          </div>
+        );
+      }
+
+      function TrackingDetailChart({ tracking, metric }) {
+        const width = 980;
+        const height = 360;
+        const padding = { top: 20, right: 20, bottom: 42, left: 46 };
+        const seriesList = buildTrackingDetailAccounts(tracking, metric);
+        const allValues = seriesList.flatMap((item) => item.values);
+        const max = Math.max(...allValues, 1) * 1.12;
+
+        const getPoint = (value, index, total) => {
+          const x = padding.left + (index * (width - padding.left - padding.right)) / Math.max(total - 1, 1);
+          const y = height - padding.bottom - (value / max) * (height - padding.top - padding.bottom);
+          return [x, y];
+        };
+
+        const pathFromSeries = (values) =>
+          values
+            .map((value, index) => {
+              const [x, y] = getPoint(value, index, values.length);
+              return `${index === 0 ? "M" : "L"} ${x} ${y}`;
+            })
+            .join(" ");
+
+        return (
+          <>
+            <div className="tracking-multiline-chart">
+              <svg viewBox={`0 0 ${width} ${height}`} className="tracking-chart-svg" preserveAspectRatio="xMidYMid meet">
+                {[0, 1, 2, 3, 4].map((line) => {
+                  const y = padding.top + ((height - padding.top - padding.bottom) / 4) * line;
+                  return <line key={line} x1={padding.left} y1={y} x2={width - padding.right} y2={y} className="grid-line" />;
+                })}
+                {detailDates.map((label, index) => {
+                  const [x] = getPoint(0, index, detailDates.length);
+                  return <text key={label} x={x} y={height - 12} textAnchor="middle" className="axis-label">{label}</text>;
+                })}
+                {[0, 1, 2, 3, 4].map((tick) => {
+                  const value = Math.round((max / 4) * (4 - tick));
+                  const y = padding.top + ((height - padding.top - padding.bottom) / 4) * tick + 4;
+                  return <text key={tick} x={10} y={y} className="axis-label">{formatNumber(value)}</text>;
+                })}
+                {seriesList.map((item, index) => {
+                  const color = detailLegendColors[index % detailLegendColors.length];
+                  return (
+                    <g key={item.id}>
+                      <path d={pathFromSeries(item.values)} fill="none" stroke={color} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+                      {item.values.map((value, pointIndex) => {
+                        const [x, y] = getPoint(value, pointIndex, item.values.length);
+                        return <circle key={`${item.id}-${pointIndex}`} cx={x} cy={y} r="2.2" fill={color} />;
+                      })}
+                    </g>
+                  );
+                })}
+              </svg>
+            </div>
+            <div className="tracking-legend-grid">
+              {seriesList.map((item, index) => (
+                <div key={item.id} className="tracking-legend-item">
+                  <span className="legend-swatch" style={{ background: detailLegendColors[index % detailLegendColors.length] }} />
+                  <span>{item.account.replace("@", "")}</span>
+                </div>
+              ))}
+            </div>
+          </>
+        );
+      }
+
+      function PerformanceTab({ tracking, selectedMetric, onMetricChange, onOpenModal, onToggleEmpty, onPause, onOpenDetail }) {
+        if (!tracking) {
+          return (
+            <div className="panel empty-state">
+              <div className="empty-visual">↗</div>
+              <div className="empty-title">아직 연결된 트래킹이 없습니다</div>
+              <div className="empty-copy">
+                캠페인 콘텐츠 전체 기준으로 트래킹을 시작할 수 있습니다.
+              </div>
+              <div className="actions">
+                <button className="primary-button" onClick={onOpenModal}>＋ 새 트래킹 시작하기</button>
+              </div>
+            </div>
+          );
+        }
+
+        return (
+          <div className="stack">
+            <div className="summary-header">
+              <div>
+                <div className="section-title">성과 추이</div>
+                <div className="section-copy">이 캠페인에 연결된 단일 트래킹의 상태와 성과를 한 화면에서 모니터링하는 대시보드입니다.</div>
+              </div>
+              <div className="actions">
+                <button className="ghost-button" onClick={onToggleEmpty}>빈 상태 보기</button>
+                <button className="primary-button" onClick={onOpenModal}>＋ 새 트래킹 시작하기</button>
+              </div>
+            </div>
+            <div className="metric-grid">
+              <MetricCard label="트래킹 상태" value={tracking.statusLabel} />
+              <MetricCard label="수집 콘텐츠 수" value={`${tracking.contentCount}건`} />
+              <MetricCard label="최근 데이터 업데이트 일시" value={tracking.updatedAt} />
+              <MetricCard label="데이터 수집 기간" value={tracking.period} />
+              <MetricCard label="콘텐츠 유형" value={tracking.contentType} icon={getContentTypeIcon(tracking.contentType)} />
+            </div>
+            <div className="panel full-chart-panel selected">
+              <div className="panel-header">
+                <div className="panel-header-copy">
+                  <div className="tracking-headline">
+                    <div className="tracking-title">{tracking.name}</div>
+                    <div className={`status-badge ${tracking.status}`}>{tracking.statusLabel}</div>
+                  </div>
+                  <div className="section-copy">추적 중인 계정들의 주요 지표 변화를 같은 축에서 비교해 성과 차이를 빠르게 확인할 수 있습니다.</div>
+                </div>
+                <div className="actions">
+                  <button className="detail-cta" onClick={onOpenDetail}>상세 분석 보기 →</button>
+                  <button className="danger-button" onClick={() => onPause(tracking.id)}>수집 취소</button>
+                </div>
+              </div>
+              <div className="analytics-controls" style={{ marginBottom: 14, justifyContent: "flex-end" }}>
+                <div className="analytics-select-wrap">
+                  <span className="analytics-select-label">분석 지표</span>
+                  <select
+                    className="analytics-select"
+                    value={selectedMetric}
+                    onChange={(event) => onMetricChange(event.target.value)}
+                  >
+                    {metricOptions.map((metric) => (
+                      <option key={metric} value={metric}>
+                        {metric}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              </div>
+              <ContentPerformancePanel tracking={tracking} metric={selectedMetric} />
+            </div>
+          </div>
+        );
+      }
+
+      function TrackingDetailPage({ tracking, selectedMetric, onMetricChange, onBack }) {
+        const [detailTab, setDetailTab] = useState("성과 추이");
+        const tableRows = useMemo(() => buildTrackingDetailRows(tracking), [tracking]);
+        const detailAccounts = useMemo(
+          () => (tracking?.contentInsights?.length ? tracking.contentInsights.map((item) => item.account) : ["@brand_official"]),
+          [tracking]
+        );
+
+        if (!tracking) {
+          return (
+            <div className="panel empty-state">
+              <div className="empty-visual">↗</div>
+              <div className="empty-title">연결된 트래킹이 없습니다</div>
+              <div className="empty-copy">먼저 캠페인 성과 추이 화면에서 트래킹을 생성한 뒤 상세 분석 페이지로 이동할 수 있습니다.</div>
+              <button className="primary-button" onClick={onBack}>캠페인으로 돌아가기</button>
+            </div>
+          );
+        }
+
+        return (
+          <>
+            <div className="tracking-detail-tabs">
+              {["성과 추이", "수집 콘텐츠"].map((tab) => (
+                <button key={tab} className={`tab-button ${detailTab === tab ? "active" : ""}`} onClick={() => setDetailTab(tab)}>
+                  {tab}
+                </button>
+              ))}
+            </div>
+            <div className="tracking-detail-body">
+              {detailTab === "성과 추이" ? (
+                <>
+                  <div className="panel filter-panel">
+                    <div className="filter-title">⌁ 필터</div>
+                    <div className="filter-grid">
+                      <div className="filter-field">
+                        <div className="filter-field-label">분석 지표</div>
+                        <div className="icon-select">
+                          <select className="analytics-select" value={selectedMetric} onChange={(event) => onMetricChange(event.target.value)}>
+                            {metricOptions.map((metric) => <option key={metric} value={metric}>{metric}</option>)}
+                          </select>
+                        </div>
+                      </div>
+                      <div className="filter-field">
+                        <div className="filter-field-label">콘텐츠 유형</div>
+                        <div className="channel-chip-row">
+                          {["IG", "IG", "YT", "YT", "TT", "X"].map((icon, index) => (
+                            <span
+                              key={`${icon}-${index}`}
+                              className="channel-chip"
+                              style={{ background: ["#ff5a7b", "#ff9f43", "#ff2f92", "#ff3d00", "#111111", "#1da1f2"][index] }}
+                            >
+                              {icon}
+                            </span>
+                          ))}
+                        </div>
+                      </div>
+                      <div className="filter-field">
+                        <div className="filter-field-label">수집 기간</div>
+                        <div className="icon-select">
+                          <select className="analytics-select" defaultValue={tracking.period}>
+                            <option>{tracking.period}</option>
+                          </select>
+                        </div>
+                      </div>
+                      <div className="filter-field">
+                        <div className="filter-field-label">정렬</div>
+                        <div className="icon-select">
+                          <select className="analytics-select" defaultValue="업로드 최신순">
+                            <option>업로드 최신순</option>
+                            <option>조회수 높은순</option>
+                          </select>
+                        </div>
+                      </div>
+                      <div className="filter-field">
+                        <div className="filter-field-label">콘텐츠 상태</div>
+                        <div className="icon-select">
+                          <select className="analytics-select" defaultValue="전체 보기">
+                            <option>전체 보기</option>
+                            <option>수집 중</option>
+                            <option>오류 있음</option>
+                          </select>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="panel tracking-chart-panel">
+                    <div className="chart-toolbar">
+                      <div className="chart-toolbar-left">
+                        <select className="mini-select" defaultValue="일간">
+                          <option>일간</option>
+                          <option>주간</option>
+                        </select>
+                        <select className="mini-select" defaultValue="누적 값">
+                          <option>누적 값</option>
+                          <option>증감 값</option>
+                        </select>
+                      </div>
+                      <div className="chart-toolbar-right">
+                        <button className="ghost-button">전체 데이터 다운로드 ⌄</button>
+                      </div>
+                    </div>
+                    <div className="section-copy" style={{ marginBottom: 6 }}>(단위: 회)</div>
+                    <TrackingDetailChart tracking={tracking} metric={selectedMetric} />
+                  </div>
+
+                  <div className="tracking-summary-metrics">
+                    <div className="panel summary-metric-card">
+                      <div className="summary-metric-label">전체 누적 조회 수</div>
+                      <div className="summary-metric-value">1,234,567</div>
+                    </div>
+                    <div className="panel summary-metric-card">
+                      <div className="summary-metric-label">콘텐츠 수</div>
+                      <div className="summary-metric-value">{tracking.contentCount}</div>
+                    </div>
+                    <div className="panel summary-metric-card">
+                      <div className="summary-metric-label">총 상승 콘텐츠 수</div>
+                      <div className="summary-metric-value">123</div>
+                    </div>
+                  </div>
+
+                  <div className="panel detail-table-panel">
+                    <table className="tracking-data-table">
+                      <thead>
+                        <tr>
+                          <th className="checkbox-cell"><span className="row-check selected" /></th>
+                          <th>No.</th>
+                          <th>콘텐츠</th>
+                          <th className="metric-column">조회 수</th>
+                          {detailDates.map((date) => (
+                            <th key={date}>{date}</th>
+                          ))}
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {tableRows.map((row, rowIndex) => (
+                          <tr key={row.id}>
+                            <td className="checkbox-cell"><span className={`row-check ${rowIndex < 6 ? "selected" : ""}`} /></td>
+                            <td>{row.no}</td>
+                            <td>
+                              <div className="tracking-table-content">
+                                <div className="tracking-content-thumb" />
+                                <div>
+                                  <div className="tracking-content-title">{row.title}</div>
+                                  <div className="tracking-content-sub">{row.date}</div>
+                                </div>
+                              </div>
+                            </td>
+                            <td className="metric-column">
+                              <div>{row.metricTotal}</div>
+                              <div className="metric-subrow">{row.status}</div>
+                            </td>
+                            {row.dailyValues.map((value, index) => {
+                              const delta = index === 0 ? 0 : value - row.dailyValues[index - 1];
+                              return (
+                                <td key={`${row.id}-${index}`}>
+                                  <div>{formatNumber(value)}</div>
+                                  <div className={getDeltaClass(delta)}>{getDeltaText(delta)}</div>
+                                </td>
+                              );
+                            })}
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                </>
+              ) : (
+                <div className="panel detail-table-panel">
+                  <table className="tracking-data-table">
+                    <thead>
+                      <tr>
+                        <th>No.</th>
+                        <th>콘텐츠</th>
+                        <th>업로드 일시</th>
+                        <th>계정</th>
+                        <th>상태</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {buildTrackingDetailRows(tracking).map((row, index) => (
+                        <tr key={row.id}>
+                          <td>{index + 1}</td>
+                          <td>
+                            <div className="tracking-table-content">
+                              <div className="tracking-content-thumb" />
+                              <div>
+                                <div className="tracking-content-title">{row.title}</div>
+                                <div className="tracking-content-sub">수집 대상 콘텐츠</div>
+                              </div>
+                            </div>
+                          </td>
+                          <td>{row.date}</td>
+                          <td>{detailAccounts[index % detailAccounts.length] || "@brand_official"}</td>
+                          <td>{row.status}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              )}
+            </div>
+          </>
+        );
+      }
+
+      function TrackingModal({ open, onClose, onCreate, campaignName, contentItems }) {
+        const [settings, setSettings] = useState({
+          name: `${campaignName} 트래킹`,
+          startDate: "2026-04-15",
+          endDate: "2026-04-30",
+        });
+        const [errors, setErrors] = useState({});
+
+        const resetState = () => {
+          setSettings({
+            name: `${campaignName} 트래킹`,
+            startDate: "2026-04-15",
+            endDate: "2026-04-30",
+          });
+          setErrors({});
+        };
+
+        useEffect(() => {
+          if (!open) resetState();
+        }, [open]);
+
+        if (!open) return null;
+
+        const handleClose = () => {
+          resetState();
+          onClose();
+        };
+
+        const validateCurrentStep = () => {
+          const nextErrors = {};
+
+          if (!settings.startDate || !settings.endDate) nextErrors.date = "시작일과 종료일을 모두 입력해 주세요.";
+          if (settings.startDate && settings.endDate && settings.startDate > settings.endDate) {
+            nextErrors.date = "종료일은 시작일 이후여야 합니다.";
+          }
+
+          setErrors(nextErrors);
+          return Object.keys(nextErrors).length === 0;
+        };
+
+        const handleCreate = () => {
+          if (!validateCurrentStep()) return;
+
+          const normalizedType = contentItems[0]?.contentTypeLabel || "인스타그램 피드";
+          const selectedItems = contentItems.slice(0, 3);
+          const payload = {
+            id: `trk-${Date.now()}`,
+            name: settings.name,
+            status: "active",
+            statusLabel: "수집 중",
+            period: `${settings.startDate.replaceAll("-", ".")} - ${settings.endDate.replaceAll("-", ".")}`,
+            updatedAt: "방금 전",
+            contentCount: contentItems.length,
+            contentType: normalizedType,
+            contentInsights: selectedItems.map((item, index) => ({
+              id: item.id,
+              title: item.title,
+              account: item.accountHandle,
+              series: {
+                "조회 수": [360 - index * 30, 420 - index * 20, 510 - index * 15, 590 - index * 10, 660 - index * 8, 740 - index * 5, 820 - index * 20],
+                "좋아요 수": [34 - index * 3, 42 - index * 2, 50 - index * 2, 61 - index * 2, 74 - index, 83 - index, 94 - index * 4],
+                "댓글 수": [3, 4, 5, 6, 7, 8, 9 - index],
+                "저장 수": [7, 9, 10, 12, 14, 15, 17 - index],
+                "공유 수": [2, 3, 4, 4, 5, 6, 7 - index],
+                "리포스트 수": [0, 1, 1, 2, 2, 3, 3 - Math.min(index, 1)],
+                "인용 수": [0, 0, 1, 1, 1, 2, 2 - Math.min(index, 1)],
+              },
+            })),
+          };
+
+          onCreate(payload);
+          handleClose();
+        };
+
+        return (
+          <div className="modal-backdrop" onClick={handleClose}>
+            <div className="modal" onClick={(event) => event.stopPropagation()}>
+              <div className="modal-header">
+                <div className="modal-title">새 트래킹 시작하기</div>
+                <div className="modal-copy">캠페인에 이미 등록된 전체 콘텐츠를 기준으로 단일 트래킹을 바로 시작합니다. 데이터 수집 기간만 설정하면 즉시 대시보드에 연결됩니다.</div>
+              </div>
+              <div className="modal-body">
+                <div className="stack">
+                  <div className="form-grid">
+                    <div className="field full">
+                      <div className="field-label">트래킹 제목</div>
+                      <input
+                        className="text-input"
+                        value={settings.name}
+                        disabled
+                        readOnly
+                        style={{ background: "#f7f8fc", color: "#7b8190" }}
+                      />
+                    </div>
+                    <div className="field">
+                      <div className="field-label">시작일</div>
+                      <input
+                        className="date-input"
+                        type="date"
+                        value={settings.startDate}
+                        onChange={(event) => setSettings({ ...settings, startDate: event.target.value })}
+                      />
+                    </div>
+                    <div className="field">
+                      <div className="field-label">종료일</div>
+                      <input
+                        className="date-input"
+                        type="date"
+                        value={settings.endDate}
+                        onChange={(event) => setSettings({ ...settings, endDate: event.target.value })}
+                      />
+                    </div>
+                  </div>
+                  {errors.date ? <div className="error-text">{errors.date}</div> : <div className="helper-text">캠페인에 등록된 전체 콘텐츠가 자동으로 트래킹 대상에 포함됩니다.</div>}
+                </div>
+              </div>
+              <div className="modal-footer">
+                <button className="ghost-button" onClick={handleClose}>취소</button>
+                <div className="footer-actions">
+                  <button className="primary-button" onClick={handleCreate}>생성하기</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        );
+      }
+
+      function App() {
+        const [activeTab, setActiveTab] = useState("성과 추이");
+        const [currentView, setCurrentView] = useState("campaign");
+        const [showModal, setShowModal] = useState(false);
+        const [tracking, setTracking] = useState(trackingSeed[0] || null);
+        const [selectedMetric, setSelectedMetric] = useState("조회 수");
+        const campaignName = "봄맞이 헤어 캠페인";
+        const defaultTracking = trackingSeed[0] || null;
+
+        const handlePause = (id) => {
+          setTracking((prev) =>
+            prev && prev.id === id
+              ? { ...prev, status: "paused", statusLabel: "일시 중지", updatedAt: "방금 전" }
+              : prev
+          );
+        };
+
+        const handleCreateTracking = (newTracking) => {
+          setTracking(newTracking);
+          setActiveTab("성과 추이");
+          setCurrentView("campaign");
+        };
+
+        const toggleEmpty = () => {
+          setTracking((prev) => (prev ? null : defaultTracking));
+          setActiveTab("성과 추이");
+          setCurrentView("campaign");
+        };
+
+        const renderCampaignTab = useMemo(() => {
+          switch (activeTab) {
+            case "상세 정보":
+              return <DetailInfoTab />;
+            case "인플루언서":
+              return <InfluencerTab />;
+            case "콘텐츠":
+              return <ContentsTab />;
+            case "리포트":
+              return <ReportTab />;
+            default:
+              return (
+                <PerformanceTab
+                  tracking={tracking}
+                  selectedMetric={selectedMetric}
+                  onMetricChange={setSelectedMetric}
+                  onOpenModal={() => setShowModal(true)}
+                  onToggleEmpty={toggleEmpty}
+                  onPause={handlePause}
+                  onOpenDetail={() => setCurrentView("trackingDetail")}
+                />
+              );
+          }
+        }, [activeTab, tracking, selectedMetric]);
+
+        return (
+          <>
+            <div className="app-shell">
+              <Sidebar activeMenu={currentView === "trackingDetail" ? "콘텐츠 트래킹" : "캠페인 관리"} />
+              <main className="content-shell">
+                {currentView === "trackingDetail" ? (
+                  <>
+                    <TrackingDetailTopArea
+                      tracking={tracking}
+                      onBack={() => {
+                        setCurrentView("campaign");
+                        setActiveTab("성과 추이");
+                      }}
+                    />
+                    <div className="page-body detail-page-body">
+                      <TrackingDetailPage
+                        tracking={tracking}
+                        selectedMetric={selectedMetric}
+                        onMetricChange={setSelectedMetric}
+                        onBack={() => {
+                          setCurrentView("campaign");
+                          setActiveTab("성과 추이");
+                        }}
+                      />
+                    </div>
+                  </>
+                ) : (
+                  <>
+                    <TopArea activeTab={activeTab} onTabChange={setActiveTab} />
+                    <div className="page-body">{renderCampaignTab}</div>
+                  </>
+                )}
+              </main>
+            </div>
+            <TrackingModal
+              open={showModal}
+              onClose={() => setShowModal(false)}
+              onCreate={handleCreateTracking}
+              campaignName={campaignName}
+              contentItems={contentLibrary}
+            />
+          </>
+        );
+      }
+
+      ReactDOM.createRoot(document.getElementById("root")).render(<App />);
+    </script>
+  </body>
+</html>
